@@ -1,0 +1,215 @@
+{
+  "version": "1.0",
+  "note": "对虾养殖产业数据库 指标-公式-数据源映射。aliases 用于模糊检索；children 定义公式下级指标；sources 指向数据库表.列；formula 给出计算式。此文件供 scripts/retrieve.py 使用。",
+  "categories": {
+    "economic": {
+      "label": "经济",
+      "desc": "成本、收益、利润、价格、工资等经济表格指标",
+      "sheets": ["经济效益分析", "成本构成明细", "环境成本及效率", "东营工厂化数据库", "调研与养殖试验数据", "动态模型参数"],
+      "indicators": ["初始数量 n0", "每日成本 cost", "生长曲线常数项（base系数）", "蛋白比例 protein_ratio", "蛋白价格 protein_price", "碳系数 carbon_coef"]
+    },
+    "ecological": {
+      "label": "生态",
+      "desc": "水质、排放、碳、生长、产污等生态/环境表格指标",
+      "sheets": ["水质参数数据", "生长参数", "产污与污染当量", "环境影响", "生物絮团养殖", "水质参数与生长参数对应数据", "环境成本及效率", "动态模型参数"],
+      "indicators": ["存活/衰减系数 z", "z 对应 DO", "低/中/高生长率 r", "低/中/高 r 对应温度", "每日污染排放 poll_daily", "每日 CO₂ 排放 co2_daily", "建造期 CO₂ 排放 build_CO2"]
+    },
+    "social": {
+      "label": "社会评估",
+      "desc": "就业、工资收入、性别平等、社会效益等社会评估表格指标",
+      "sheets": ["成本构成明细", "东营工厂化数据库", "调研与养殖试验数据", "动态模型参数"],
+      "indicators": ["每日社会收入价值 subsidy_daily", "性别平等（女性社会收入价值）"]
+    }
+  },
+  "indicators": [
+    {
+      "name": "初始数量 n0",
+      "unit": "ind/m²",
+      "category": "economic",
+      "aliases": ["初始数量", "n0", "放养密度", "养殖密度", "尾/m²", "ind/m2"],
+      "formula": "养殖密度 = 放养尾数 ÷ 养殖面积（ind/m² 或 尾/m²）",
+      "sources": [
+        {"sheet": "动态模型参数", "column": "初始数量 n0（ind/m²）"},
+        {"sheet": "水质参数数据", "column": "放养密度"},
+        {"sheet": "水质参数与生长参数对应数据", "column": "放养密度"}
+      ],
+      "children": [
+        {"name": "放养密度/尾数", "unit": "尾/m²", "sources": [{"sheet": "水质参数数据", "column": "放养密度"}, {"sheet": "东营工厂化数据库", "column": "养殖密度"}]},
+        {"name": "养殖面积", "unit": "m²", "sources": [{"sheet": "东营工厂化数据库", "column": "养殖水体"}]}
+      ]
+    },
+    {
+      "name": "存活/衰减系数 z",
+      "unit": "d⁻¹",
+      "category": "ecological",
+      "aliases": ["存活系数", "衰减系数", "z系数", "z"],
+      "formula": "z = 0.017 − 0.0030 × DO",
+      "sources": [{"sheet": "动态模型参数", "column": "存活/衰减系数 z"}],
+      "children": [
+        {"name": "z 对应 DO", "unit": "mg/L", "sources": [{"sheet": "动态模型参数", "column": "z 对应 DO"}, {"sheet": "水质参数数据", "column": "溶解氧 (mg/L)"}]}
+      ]
+    },
+    {
+      "name": "z 对应 DO",
+      "unit": "mg/L",
+      "category": "ecological",
+      "aliases": ["DO", "溶解氧", "溶氧"],
+      "formula": "由 z = 0.017 − 0.0030×DO 反解 DO",
+      "sources": [{"sheet": "动态模型参数", "column": "z 对应 DO"}, {"sheet": "水质参数数据", "column": "溶解氧 (mg/L)"}, {"sheet": "水质参数与生长参数对应数据", "column": "溶解氧 (mg/L)"}],
+      "children": []
+    },
+    {
+      "name": "每日成本 cost",
+      "unit": "USD/(m²·d)",
+      "category": "economic",
+      "aliases": ["每日成本", "cost", "成本", "总成本"],
+      "formula": "每日成本 = 总成本 ÷ 养殖天数 ÷ 养殖面积",
+      "sources": [{"sheet": "动态模型参数", "column": "每日成本 cost"}],
+      "children": [
+        {"name": "总成本", "unit": "元/亩 或 USD", "sources": [{"sheet": "经济效益分析", "column": "总成本"}, {"sheet": "成本构成明细", "column": "每亩投入"}, {"sheet": "东营工厂化数据库", "column": "成本"}]},
+        {"name": "养殖天数", "unit": "d", "sources": [{"sheet": "动态模型参数", "column": "收获时间"}]},
+        {"name": "养殖面积", "unit": "m²", "sources": [{"sheet": "东营工厂化数据库", "column": "养殖水体"}]}
+      ]
+    },
+    {
+      "name": "低/中/高生长率 r",
+      "unit": "无量纲",
+      "category": "ecological",
+      "aliases": ["生长率", "低生长率", "中生长率", "高生长率", "r", "k"],
+      "formula": "k = 1.067 − 0.0031 × T（T 为对应温度℃）",
+      "sources": [{"sheet": "动态模型参数", "column": "生长率 r"}],
+      "children": [
+        {"name": "低/中/高 r 对应温度", "unit": "℃", "sources": [{"sheet": "动态模型参数", "column": "r 对应温度"}, {"sheet": "水质参数数据", "column": "水温 (°C)"}]}
+      ]
+    },
+    {
+      "name": "低/中/高 r 对应温度",
+      "unit": "℃",
+      "category": "ecological",
+      "aliases": ["对应温度", "温度", "水温", "T"],
+      "formula": "由 k = 1.067 − 0.0031×T 反解温度",
+      "sources": [{"sheet": "动态模型参数", "column": "r 对应温度"}, {"sheet": "水质参数数据", "column": "水温 (°C)"}, {"sheet": "水质参数与生长参数对应数据", "column": "水温 (°C)"}],
+      "children": []
+    },
+    {
+      "name": "生长曲线常数项（base系数）",
+      "unit": "g",
+      "category": "economic",
+      "aliases": ["生长曲线常数项", "base系数", "最终平均体重", "单体最终平均体重", "终体重"],
+      "formula": "取单体最终平均体重（g）",
+      "sources": [{"sheet": "动态模型参数", "column": "生长曲线常数项"}],
+      "children": [
+        {"name": "单体最终平均体重", "unit": "g", "sources": [{"sheet": "生长参数", "column": "终体重 (g)"}, {"sheet": "生物絮团养殖", "column": "终体重"}, {"sheet": "水质参数与生长参数对应数据", "column": "终体重"}]}
+      ]
+    },
+    {
+      "name": "每日污染排放 poll_daily",
+      "unit": "g/(m²·d)",
+      "category": "ecological",
+      "aliases": ["poll_daily", "污染排放", "每日污染", "poll"],
+      "formula": "poll_daily = [氨氮 + 硝酸盐氮 + 亚硝酸盐氮 + COD + TSS] (mg/L) × 养殖池深度 (m) ÷ 养殖天数 (d)",
+      "sources": [{"sheet": "动态模型参数", "column": "每日污染排放"}],
+      "children": [
+        {"name": "氨氮", "unit": "mg/L", "sources": [{"sheet": "水质参数数据", "column": "氨氮 (mg/L)"}, {"sheet": "水质参数与生长参数对应数据", "column": "氨氮 (mg/L)"}, {"sheet": "产污与污染当量", "column": "指标/污染物"}]},
+        {"name": "硝酸盐氮", "unit": "mg/L", "sources": [{"sheet": "水质参数数据", "column": "硝氮 (mg/L)"}, {"sheet": "水质参数与生长参数对应数据", "column": "硝氮 (mg/L)"}]},
+        {"name": "亚硝酸盐氮", "unit": "mg/L", "sources": [{"sheet": "水质参数数据", "column": "亚硝氮 (mg/L)"}, {"sheet": "水质参数与生长参数对应数据", "column": "亚硝氮 (mg/L)"}]},
+        {"name": "COD", "unit": "mg/L", "sources": [{"sheet": "水质参数数据", "column": "COD (mg/L)"}, {"sheet": "水质参数与生长参数对应数据", "column": "COD (mg/L)"}, {"sheet": "产污与污染当量", "column": "指标/污染物"}]},
+        {"name": "TSS 总悬浮物", "unit": "mg/L", "sources": [{"sheet": "水质参数数据", "column": "总悬浮物 (mg/L)"}, {"sheet": "水质参数与生长参数对应数据", "column": "总悬浮物 (mg/L)"}]},
+        {"name": "养殖池深度", "unit": "m", "sources": [{"sheet": "东营工厂化数据库", "column": "养殖水体"}]},
+        {"name": "养殖天数", "unit": "d", "sources": [{"sheet": "动态模型参数", "column": "收获时间"}]}
+      ]
+    },
+    {
+      "name": "每日 CO₂ 排放 co2_daily",
+      "unit": "g/(m²·d)",
+      "category": "ecological",
+      "aliases": ["co2_daily", "CO2", "二氧化碳排放", "每日CO2"],
+      "formula": "co2_daily = 养殖总排放CO₂(每千克对虾) ÷ 每千克产量养殖面积 ÷ 养殖天数",
+      "sources": [{"sheet": "动态模型参数", "column": "每日 CO₂ 排放"}],
+      "children": [
+        {"name": "养殖总排放二氧化碳", "unit": "g CO₂/kg虾", "sources": [{"sheet": "环境影响", "column": "特征值"}, {"sheet": "产污与污染当量", "column": "数值"}]},
+        {"name": "单位产量", "unit": "kg/m³", "sources": [{"sheet": "生长参数", "column": "产量 (kg/m³)"}, {"sheet": "生物絮团养殖", "column": "产量"}]},
+        {"name": "养殖天数", "unit": "d", "sources": [{"sheet": "动态模型参数", "column": "收获时间"}]}
+      ]
+    },
+    {
+      "name": "建造期 CO₂ 排放 build_CO2",
+      "unit": "g/m²",
+      "category": "ecological",
+      "aliases": ["build_CO2", "建造期CO2", "建造二氧化碳"],
+      "formula": "build_CO2 = 建造总二氧化碳 ÷ 养殖面积",
+      "sources": [{"sheet": "动态模型参数", "column": "建造期 CO₂ 排放"}],
+      "children": [
+        {"name": "建造总二氧化碳", "unit": "g CO₂", "sources": [{"sheet": "环境影响", "column": "特征值"}, {"sheet": "东营工厂化数据库", "column": "土建施工"}]},
+        {"name": "养殖面积", "unit": "m²", "sources": [{"sheet": "东营工厂化数据库", "column": "养殖水体"}]}
+      ]
+    },
+    {
+      "name": "碳系数 carbon_coef",
+      "unit": "USD/(m²·d)",
+      "category": "economic",
+      "aliases": ["carbon_coef", "碳汇价值", "碳系数", "碳价"],
+      "formula": "碳汇价值(USD/kg虾) =（固碳量(g碳/kg) − 碳排放量(g碳/kg)）× 碳价(93.02 USD/t碳) ÷ 1,000,000",
+      "sources": [{"sheet": "动态模型参数", "column": "碳系数 carbon_coef"}],
+      "children": [
+        {"name": "固碳量", "unit": "g碳/kg", "sources": [{"sheet": "环境影响", "column": "特征值"}]},
+        {"name": "碳排放量", "unit": "g碳/kg", "sources": [{"sheet": "环境影响", "column": "特征值"}, {"sheet": "产污与污染当量", "column": "数值"}]},
+        {"name": "碳价", "unit": "USD/t", "sources": []}
+      ]
+    },
+    {
+      "name": "蛋白比例 protein_ratio",
+      "unit": "无量纲",
+      "category": "economic",
+      "aliases": ["protein_ratio", "蛋白比例", "蛋白含量"],
+      "formula": "常数 0.25",
+      "sources": [{"sheet": "动态模型参数", "column": "蛋白比例 protein_ratio"}],
+      "children": []
+    },
+    {
+      "name": "蛋白价格 protein_price",
+      "unit": "USD/kg",
+      "category": "economic",
+      "aliases": ["protein_price", "蛋白价格"],
+      "formula": "常数 20 USD/kg",
+      "sources": [{"sheet": "动态模型参数", "column": "蛋白价格 protein_price"}],
+      "children": []
+    },
+    {
+      "name": "每日社会收入价值 subsidy_daily",
+      "unit": "USD/(m²·d)",
+      "category": "social",
+      "aliases": ["subsidy_daily", "社会收入", "社会收入价值", "员工工资", "每日工资"],
+      "formula": "平均每日员工工资 = 员工工资 ÷ 养殖天数（按面积折算为 USD/(m²·d)）",
+      "sources": [{"sheet": "动态模型参数", "column": "每日社会收入价值"}],
+      "children": [
+        {"name": "员工工资", "unit": "元/亩 或 USD", "sources": [{"sheet": "成本构成明细", "column": "成本项目"}, {"sheet": "东营工厂化数据库", "column": "成本"}]},
+        {"name": "养殖天数", "unit": "d", "sources": [{"sheet": "动态模型参数", "column": "收获时间"}]},
+        {"name": "养殖面积", "unit": "m²", "sources": [{"sheet": "东营工厂化数据库", "column": "养殖水体"}]}
+      ]
+    },
+    {
+      "name": "性别平等（女性社会收入价值）",
+      "unit": "USD/(m²·d)",
+      "category": "social",
+      "aliases": ["性别平等", "女性社会收入", "女性收入", "女性占比"],
+      "formula": "女性社会收入价值 = 女性占比(%) × 平均每平方米每天收入；平均每平方米每天收入 = 收入工资 ÷ 养殖天数 ÷ 养殖面积",
+      "sources": [{"sheet": "动态模型参数", "column": "性别平等"}],
+      "children": [
+        {"name": "女性占比", "unit": "%", "sources": []},
+        {"name": "收入工资", "unit": "USD", "sources": [{"sheet": "成本构成明细", "column": "成本项目"}, {"sheet": "调研与养殖试验数据", "column": "项目"}]},
+        {"name": "养殖天数", "unit": "d", "sources": [{"sheet": "动态模型参数", "column": "收获时间"}]},
+        {"name": "养殖面积", "unit": "m²", "sources": [{"sheet": "东营工厂化数据库", "column": "养殖水体"}]}
+      ]
+    },
+    {
+      "name": "收获时间 harvest_t",
+      "unit": "d",
+      "category": "ecological",
+      "aliases": ["harvest_t", "收获时间", "养殖天数", "养殖周期"],
+      "formula": "养殖天数",
+      "sources": [{"sheet": "动态模型参数", "column": "收获时间"}, {"sheet": "东营工厂化数据库", "column": "养殖周期"}],
+      "children": []
+    }
+  ]
+}
